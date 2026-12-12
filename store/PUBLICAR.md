@@ -1,0 +1,49 @@
+# Cómo publicar Dulce Cuenta en Google Play
+
+Todo lo técnico está listo. Estos pasos necesitan tus cuentas, así que los haces tú (o me das acceso por conector y los hago contigo).
+
+## 1. Cuentas (una sola vez)
+1. **Google Play Console**: https://play.google.com/console (pago único de 25 USD; verificación de identidad).
+   - Las cuentas personales nuevas deben hacer una **prueba cerrada con al menos 12 testers durante 14 días** antes de poder publicar en producción.
+   - Para cobrar suscripciones: Configuración → **Perfil de pagos** (cuenta bancaria).
+2. **Expo (EAS)**: https://expo.dev/signup (gratis). Compila y firma la app en la nube.
+3. **RevenueCat**: https://app.revenuecat.com (gratis hasta 2.500 USD/mes).
+
+## 2. Sin servidor
+La app no usa backend: los datos quedan en el teléfono y Pro lo valida Google Play a través de RevenueCat. No hay nada que desplegar.
+
+## 2b. Repositorio
+Crear el repo vacío y privado `dulce-cuenta` en https://github.com/new (sin README). Después se sube el código del zip `dulce-cuenta-codigo.zip`.
+
+## 3. Compilar el AAB firmado
+```bash
+npm install
+npx eas-cli@latest login
+npx eas-cli@latest init                        # vincula el proyecto a tu cuenta Expo
+npx eas-cli@latest env:create --name EXPO_PUBLIC_REVENUECAT_ANDROID_KEY --value "goog_..." --environment production --visibility plaintext
+npx eas-cli@latest build -p android --profile production
+```
+EAS genera y guarda la clave de firma. Al terminar descargas el `.aab`.
+Para probar en tu teléfono antes: `npx eas-cli@latest build -p android --profile preview` (genera un APK instalable).
+
+## 4. Crear la app en Play Console
+1. Crear app → nombre "Dulce Cuenta: Costos y Pedidos", idioma español (Latinoamérica), App, Gratis.
+2. Completar con `store/ficha-play-store.md`: descripción, capturas (`store/capturas/`), icono 512 (`store/icon-512.png`), gráfico (`store/feature-graphic.png`), política de privacidad, seguridad de datos, clasificación de contenido, público objetivo, anuncios: no.
+3. Política de privacidad: publicar `docs/privacidad.html` (GitHub Pages del repo) y poner **tu correo de contacto** en el archivo.
+
+## 5. Suscripciones
+1. Subir primero el AAB a **Prueba interna** (las suscripciones necesitan una versión subida con la librería de facturación).
+2. Monetizar → Suscripciones: crear `dulce_pro_mensual` (plan base `mensual`, 2,99 USD) y `dulce_pro_anual` (plan base `anual`, 19,99 USD). Opcional: oferta de prueba gratis 7 días. Precios locales en `store/precios.md`.
+3. RevenueCat: añadir app Android con el paquete `com.rutasla.dulcecuenta`, subir la credencial de cuenta de servicio de Play, importar los productos, crear entitlement `pro` y offering `default` con paquetes mensual y anual. Copiar la clave pública `goog_...` a EAS (paso 3) y recompilar.
+
+## 6. Antes de enviar: completar datos legales
+- `docs/privacidad.html` y `store/ficha-play-store.md`: reemplazar `[CORREO DE CONTACTO]` y `[NOMBRE DEL RESPONSABLE]`.
+- Publicar `docs/privacidad.html` en una URL pública: GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`; en repos privados requiere GitHub Pro) u otro alojamiento. Si la URL cambia, actualizar `PRIVACY_URL` en `src/app/settings.tsx`.
+
+## 7. Pruebas y lanzamiento
+0. Probar en el teléfono antes: crear 2 o 3 recetas reales, un pedido con seña, enviar el presupuesto por WhatsApp, hacer un respaldo y restaurarlo.
+1. Prueba interna → instalar desde Play con tu cuenta → comprar con una tarjeta de prueba (licencia de pruebas en Play Console).
+2. Prueba cerrada con 12+ testers durante 14 días (si tu cuenta es personal).
+3. Producción → enviar a revisión (normalmente 1 a 7 días).
+
+Para subir automáticamente desde la terminal: `npx eas-cli@latest submit -p android --profile production` (requiere la clave JSON de una cuenta de servicio de Google Play).
