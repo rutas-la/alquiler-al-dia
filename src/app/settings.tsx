@@ -10,7 +10,7 @@ import { restore } from '../services/billing';
 import { pickTextFile, shareText } from '../services/files';
 import { useApp } from '../state/AppContext';
 
-export const PRIVACY_URL = 'https://rutas-la.github.io/alquiler-al-dia/privacidad.html';
+export const PRIVACY_URL = 'https://rutas-la.github.io/politicas/alquiler-al-dia/privacidad.html';
 
 export default function SettingsScreen() {
   const { settings, saveSettings, isPro, setPro, today, db, reload } = useApp();
