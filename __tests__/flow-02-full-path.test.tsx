@@ -25,7 +25,7 @@ test('owner adds a property and its contract, records the rent and sends the rec
   await fireEvent.press(screen.getByTestId('every-3'));
   await fireEvent.press(screen.getByTestId('save-contract'));
 
-  expect(nb((await screen.findByTestId('rent-now')).props.children)).toBe('$ 650.000,00');
+  expect(nb((await screen.findByTestId('rent-now')).props.children)).toBe('$ 650.000');
   const [c] = await repo().listContracts();
   expect(c).toMatchObject({ tenant_name: 'Lucía Benítez', due_day: 28, initial_rent: 65000000, adjust_method: 'monthly', index_code: 'IPC', adjust_every: 3, first_ym: ymOf(today) });
   expect(c.end_date > today).toBe(true);
@@ -37,7 +37,7 @@ test('owner adds a property and its contract, records the rent and sends the rec
   await fireEvent.press(screen.getByTestId('save-payment'));
   const receipt = nb((await screen.findByTestId('receipt-text')).props.children);
   expect(receipt).toContain('RECIBO N° 000001');
-  expect(receipt).toContain('Recibí de Lucía Benítez la suma de $ 650.000,00 (pesos seiscientos cincuenta mil con 00/100)');
+  expect(receipt).toContain('Recibí de Lucía Benítez la suma de $ 650.000 (pesos seiscientos cincuenta mil con 00/100)');
   expect(receipt).toContain('Forma de pago: Efectivo');
   expect(receipt).toContain('Laura Fernández');
   await fireEvent.press(screen.getByTestId('receipt-whatsapp'));

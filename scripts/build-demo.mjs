@@ -20,7 +20,7 @@ html = html.replace(/<script src="[^"]+" defer><\/script>/, '');
 // the router reads the URL path: wherever the file is hosted, start at "/"
 html = html.replace('</body>', () => `<script>window.__DEMO_PRO__=/[?&]pro=1/.test(location.search);try{history.replaceState(null,'','/')}catch(e){}</script><script>${js.replace(/<\/script/g, '<\\/script')}</script></body>`);
 html = html.replace(/<link rel="icon"[^>]*>/, '');
-html = html.replace('<title>', '<meta name="description" content="Demo de Dulce Cuenta: costos y pedidos para repostería">\n<title>');
-html = html.replace('<title>Dulce Cuenta</title>', '<title>Dulce Cuenta</title>\n<meta name="claude:search" content="Demo interactiva de una app móvil en español para reposteras que venden desde casa. Se cargan ingredientes y recetas para ver el costo real y el precio sugerido, y se anotan pedidos con seña, saldo y presupuesto por WhatsApp. Pantalla de teléfono rosa con pestañas de pedidos, recetas, insumos y ganancias; parecida a una calculadora de costos de repostería.">');
+html = html.replace('<title>', '<meta name="description" content="Demo de Alquiler al Día: cobros, ajustes y recibos para dueños que alquilan">\n<title>');
+html = html.replace('<title>Alquiler al Día</title>', '<title>Alquiler al Día</title>\n<meta name="claude:search" content="Demo interactiva de una app móvil en español para dueños particulares que alquilan departamentos, casas o locales. Lleva contratos, meses cobrados y atrasados, ajustes del alquiler por ICL, IPC o porcentaje, recibos numerados y avisos por WhatsApp. Pantalla de teléfono azul con pestañas de inicio, inmuebles, cobros e índices; parecida a un administrador de alquileres.">');
 writeFileSync(out, html);
 console.log(`demo written: ${out} (${(html.length / 1024 / 1024).toFixed(1)} MB)`);

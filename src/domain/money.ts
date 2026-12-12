@@ -100,7 +100,8 @@ export function formatMoney(cents: Cents, currency = 'USD', locale?: string): st
       currency,
       // a rent in dollars must never look like one in pesos: USD always shows "US$"
       currencyDisplay: currency === 'USD' ? 'symbol' : 'narrowSymbol',
-      minimumFractionDigits: decimals,
+      // whole amounts read better without ",00" ($ 650.000); cents show when there are any ($ 1.234,50)
+      minimumFractionDigits: cents % 10 ** decimals === 0 ? 0 : decimals,
       maximumFractionDigits: decimals,
     }).format(value);
   } catch {

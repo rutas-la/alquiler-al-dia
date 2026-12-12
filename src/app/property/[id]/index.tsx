@@ -171,7 +171,7 @@ function ContractCard({ c }: { c: Contract }) {
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
         <Button
           testID="quick-pay"
-          title="Registrar cobro"
+          title="Cobrar"
           style={{ flex: 1 }}
           disabled={!open.length}
           onPress={() => open[0] && router.push(`/period/${open[0].period.id}/payment`)}

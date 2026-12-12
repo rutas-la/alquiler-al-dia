@@ -24,13 +24,13 @@ describe('messages', () => {
     expect(full).toContain('Recibo N° 41');
     expect(full).toContain('El mes queda pagado');
     const part = nb(renderMessage(DEFAULT_TEMPLATES.receipt, { contract: contract(), property, period: period('2026-12', 1), balance: 100, payment: { amount: 5, receipt_no: 2 } }));
-    expect(part).toContain('Queda un saldo de $ 1,00');
+    expect(part).toContain('Queda un saldo de $ 1');
   });
   test('adjustment notice with index and percentage', () => {
     const msg = nb(renderMessage(DEFAULT_TEMPLATES.adjustment, { contract: contract(), property, change: change('2027-03', 52530000, { prev_rent: 50000000 }) }));
     expect(msg).toContain('desde marzo 2027');
     expect(msg).toContain('corresponde el ajuste del alquiler de Depto Palermo por IPC');
-    expect(msg).toContain('$ 500.000,00 a $ 525.300,00 (+5,06 %)');
+    expect(msg).toContain('$ 500.000 a $ 525.300 (+5,06 %)');
   });
   test('adjustment without index label and contract ending', () => {
     const msg = renderMessage(DEFAULT_TEMPLATES.adjustment, { contract: contract({ index_code: null }), property, change: change('2027-03', 2, { prev_rent: 1 }) });
@@ -42,7 +42,7 @@ describe('messages', () => {
     expect(msg).toBe('Hola Ana {xyz}.');
   });
   test('values are not re-expanded (a tenant called "{saldo}")', () => {
-    expect(nb(renderMessage('{nombre_completo} debe {saldo}', { contract: contract({ tenant_name: '{saldo}' }), property, balance: 0 }))).toBe('{saldo} debe $ 0,00');
+    expect(nb(renderMessage('{nombre_completo} debe {saldo}', { contract: contract({ tenant_name: '{saldo}' }), property, balance: 0 }))).toBe('{saldo} debe $ 0');
   });
 });
 

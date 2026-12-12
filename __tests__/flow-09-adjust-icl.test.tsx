@@ -13,7 +13,7 @@ test('ICL adjustment by ratio: the base value comes from Índices, the new one i
   await go(`/contract/${c.id}/adjust`);
   expect((await screen.findByTestId('index-base')).props.value).toBe('20');
   await fireEvent.changeText(screen.getByTestId('index-current'), '23,5');
-  expect(nb(screen.getByTestId('new-rent').props.children)).toBe('$ 564.000,00');
+  expect(nb(screen.getByTestId('new-rent').props.children)).toBe('$ 564.000');
   expect(nb(screen.getByTestId('new-pct').props.children.join(''))).toContain('+17,50 %');
   await fireEvent.press(screen.getByTestId('apply-adjust'));
   await screen.findByTestId('message-text');

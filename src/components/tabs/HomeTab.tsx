@@ -43,14 +43,14 @@ export function HomeTab() {
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Card style={{ flex: 1 }}>
           <Text style={s.muted}>Cobrado</Text>
-          <Text testID="month-collected" numberOfLines={2} adjustsFontSizeToFit style={{ fontSize: 20, fontWeight: '800', color: colors.ok, marginTop: 4 }}>
-            {moneyByCurrency(month.collected, cur)}
+          <Text testID="month-collected" style={{ fontSize: 19, fontWeight: '800', color: colors.ok, marginTop: 4 }}>
+            {moneyByCurrency(month.collected, cur, '\n')}
           </Text>
         </Card>
         <Card style={{ flex: 1 }}>
           <Text style={s.muted}>Falta cobrar</Text>
-          <Text testID="month-pending" numberOfLines={2} adjustsFontSizeToFit style={{ fontSize: 20, fontWeight: '800', color: colors.ink, marginTop: 4 }}>
-            {moneyByCurrency(month.pending, cur)}
+          <Text testID="month-pending" style={{ fontSize: 19, fontWeight: '800', color: colors.ink, marginTop: 4 }}>
+            {moneyByCurrency(month.pending, cur, '\n')}
           </Text>
         </Card>
       </View>

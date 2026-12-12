@@ -1,76 +1,79 @@
-# Ficha de Google Play: Dulce Cuenta
+# Ficha de Google Play: Alquiler al Día
 
 ## Datos básicos
-- **Nombre de la app (30 car.):** Dulce Cuenta: Costos y Pedidos
-- **Paquete:** com.rutasla.dulcecuenta
-- **Categoría:** Empresa (Business)
-- **Etiquetas:** pequeños negocios, productividad, comida
+- **Nombre de la app (30 car.):** Alquiler al Día: Inquilinos
+- **Paquete:** com.rutasla.alquileraldia
+- **Categoría:** Finanzas (alternativa: Empresa)
+- **Etiquetas:** finanzas personales, bienes raíces, productividad
 - **Correo de contacto:** [CORREO DE CONTACTO]
-- **Política de privacidad:** https://rutas-la.github.io/dulce-cuenta/privacidad.html (archivo `docs/privacidad.html`; ver PUBLICAR.md)
+- **Política de privacidad:** https://rutas-la.github.io/alquiler-al-dia/privacidad.html (archivo `docs/privacidad.html`; ver PUBLICAR.md)
 - **Público objetivo:** 18+
 - **Anuncios:** No contiene anuncios
 
 ## Descripción breve (80 car.)
-Calcula el costo de tus recetas, ponle precio justo y organiza pedidos y señas.
+Cobros, ajustes por ICL o IPC y recibos de tus alquileres, sin planillas.
 
 ## Descripción completa
-¿Cuánto te cuesta de verdad esa torta? ¿Estás cobrando tu trabajo? Dulce Cuenta hace las cuentas por ti.
+¿Alquilás un departamento, una casa o un local y llevás todo en un cuaderno o en Excel? Alquiler al Día ordena tus alquileres en el teléfono.
 
-Hecha para reposteras y reposteros que venden desde casa: tortas, pasteles, cupcakes, alfajores, galletas, budines, postres y mesas dulces.
+Hecha para dueños particulares que alquilan una o varias propiedades sin inmobiliaria.
 
-✔ Carga tus ingredientes con el precio al que los compras (kilo, litro, docena, paquete)
-✔ Arma tus recetas y mira el costo real: ingredientes, empaque, imprevistos, gas o luz del horno y tu hora de trabajo
-✔ Precio sugerido con la ganancia que elijas, redondeado como te guste
-✔ Si sube la harina, todas tus recetas se recalculan y te avisamos cuál dejó de darte ganancia
-✔ Usa tazas y cucharadas: indica cuánto pesa una taza y la app convierte sola
-✔ Anota pedidos con fecha de entrega, seña (anticipo) y saldo
-✔ Envía el presupuesto por WhatsApp con un toque, ya escrito
-✔ Mira qué entregas hoy, mañana y esta semana
-✔ Ganancia del mes y lo que más te deja
+✔ Cada inmueble con su inquilino, contrato, día de vencimiento y depósito
+✔ Mes por mes: qué se cobró, qué se debe y cuántos días de atraso lleva
+✔ Ajustes por ICL, IPC (inflación), CER, CVS, porcentaje fijo o monto manual, cada 3, 4, 6 o 12 meses
+✔ Te avisa cuándo toca ajustar y calcula el nuevo alquiler con los índices que cargás
+✔ Expensas, luz, ABL y otros cargos sumados al mes
+✔ Recibo numerado con el monto en letras, listo para mandar por WhatsApp
+✔ Recordatorios de vencimiento, aviso de atraso y aviso de ajuste por WhatsApp, ya escritos
+✔ Interés por mora diario si lo pactaste en el contrato
+✔ Alquileres en pesos y en dólares, separados
+✔ Aviso cuando un contrato está por terminar
 ✔ Funciona sin internet y sin cuentas: tus datos quedan en tu teléfono
-✔ Respaldo en un archivo que guardas donde quieras
-✔ Pesos, soles, quetzales, euros, dólares y más
+✔ Respaldo en un archivo que guardás donde quieras
 
-Gratis hasta 5 recetas, con pedidos ilimitados. Dulce Cuenta Pro: recetas ilimitadas, lista de compras automática, presupuesto en PDF, ganancias de meses anteriores y exportación a Excel.
+Gratis con 1 inmueble, sin límite de meses ni cobros. Alquiler al Día Pro: inmuebles ilimitados, recibo en PDF para imprimir o firmar, resumen anual para tu declaración y exportación a Excel.
+
+La app no se conecta a ningún servicio de índices: anotás los valores publicados por el BCRA o el INDEC (la app trae los enlaces). Así funciona siempre, aunque cambie una página.
 
 Sin publicidad. Sin permisos innecesarios.
 
 ## Capturas (1080×1920, en `store/capturas/`)
-1. `01-pedidos.png`: pedidos de hoy, mañana y la semana, con señas y saldos
-2. `02-recetas.png`: recetas con costo, precio y alertas de ganancia baja
-3. `03-costo-receta.png`: de dónde sale el costo y precio sugerido
-4. `04-presupuesto-whatsapp.png`: presupuesto listo para WhatsApp
-5. `05-ganancias.png`: ganancia del mes y lo que más te dejó
-6. `06-lista-compras.png`: lista de compras para los pedidos (Pro)
-7. `07-insumos.png`: ingredientes con precio por kilo
-8. `08-pro.png`: pantalla Pro
+1. `01-inicio.png`: cobrado y por cobrar del mes, deuda atrasada y lo que hay que atender
+2. `02-inmuebles.png`: inmuebles con deuda y próximo ajuste
+3. `03-inmueble.png`: contrato, ajuste pendiente y meses
+4. `04-ajuste-ipc.png`: cálculo del ajuste por IPC con redondeo
+5. `05-mes.png`: alquiler, expensas, cobrado y saldo del mes
+6. `06-recibo.png`: recibo con monto en letras, listo para WhatsApp
+7. `07-cobros.png`: todos los cobros, resumen anual y Excel
+8. `08-indices.png`: índices ICL e IPC cargados
 
-Textos sugeridos para poner sobre las capturas (opcional): "Sabe cuánto te cuesta cada torta", "Precio justo con tu ganancia", "Presupuestos por WhatsApp en un toque", "Tus pedidos y señas, ordenados".
+Textos sugeridos para poner sobre las capturas (opcional): "Sabé quién te debe y desde cuándo", "El ajuste por ICL o IPC, calculado", "Recibos por WhatsApp en un toque", "Pesos y dólares, cada uno en su lugar".
 
 ## Recursos gráficos
 - Icono 512×512: `store/icon-512.png`
 - Gráfico de funciones 1024×500: `store/feature-graphic.png`
 
 ## Seguridad de los datos (formulario "Data safety")
-La app no tiene servidores ni cuentas: recetas, pedidos y clientes nunca salen del teléfono, salvo que el usuario comparta él mismo un archivo de respaldo o mensaje. Google no cuenta eso como recopilación. La copia de seguridad automática de Android (`allowBackup=true`) guarda los datos en la cuenta de Google del propio usuario, cifrada por Google. Eso tampoco cuenta como recopilación por parte del desarrollador. Lo único que sale del dispositivo hacia un tercero lo envía el SDK de RevenueCat para validar la suscripción.
+La app no tiene servidores ni cuentas: inmuebles, contratos, inquilinos y cobros nunca salen del teléfono, salvo que el usuario comparta él mismo un respaldo, recibo o mensaje. Google no cuenta eso como recopilación. La copia de seguridad automática de Android (`allowBackup=true`) guarda los datos en la cuenta de Google del propio usuario, cifrada por Google; tampoco es recopilación del desarrollador. Lo único que sale hacia un tercero lo envía el SDK de RevenueCat para validar la suscripción.
 
 - ¿Recopila o comparte datos de usuario? **Sí, recopila** (solo lo de RevenueCat). **No comparte**, porque RevenueCat actúa como proveedor de servicio.
 - ¿Todos los datos se cifran en tránsito? **Sí**.
-- ¿Ofreces una forma de pedir la eliminación? **Sí**: `…/privacidad.html#borrar-datos`.
+- ¿Ofrecés una forma de pedir la eliminación? **Sí**: `…/privacidad.html#borrar-datos`.
 
 | Categoría → tipo | Recopilado | Obligatorio | Finalidad |
 |---|---|---|---|
 | Información financiera → Historial de compras | Sí (RevenueCat) | Obligatorio | Funcionalidad de la app (validar Pro) |
 | IDs de dispositivo u otros → ID de usuario de la app (aleatorio, de RevenueCat) | Sí | Obligatorio | Funcionalidad de la app |
 
-Ningún dato se usa para publicidad ni analítica, y ninguno se vende. Antes de enviar, compara con la guía actual de RevenueCat para el formulario de Google Play.
+Ningún dato se usa para publicidad ni analítica, y ninguno se vende. Antes de enviar, compará con la guía actual de RevenueCat para el formulario de Google Play.
 
-**Eliminación de cuenta:** la app no crea cuentas. En el formulario marca que la app no permite crear cuentas.
+**Eliminación de cuenta:** la app no crea cuentas. En el formulario marcá que la app no permite crear cuentas.
 
 ## Clasificación de contenido
-Cuestionario IARC: app de negocios o utilidad, sin violencia, sin contenido sexual, sin apuestas, sin interacción entre usuarios y sin compras aparte de la suscripción. Resultado esperado: **Para todos / PEGI 3**.
+Cuestionario IARC: app de utilidad o finanzas personales, sin violencia, sin contenido sexual, sin apuestas, sin interacción entre usuarios y sin compras aparte de la suscripción. Resultado esperado: **Para todos / PEGI 3**.
 
 ## Declaraciones adicionales
-- **Acceso a la app:** no hay inicio de sesión y todo funciona sin cuenta, así que no hace falta cuenta de prueba.
-- **Funciones financieras:** no ofrece préstamos ni pagos. Es una calculadora de costos y agenda de pedidos. Elige "Ninguna de las anteriores".
+- **Acceso a la app:** no hay inicio de sesión; todo funciona sin cuenta.
+- **Funciones financieras:** no ofrece préstamos, pagos, inversiones ni cripto. Es un registro de cobros de alquiler. En la declaración de funciones financieras elegí "Ninguna de las anteriores" (o "Otro: registro de cobros personales" si Play lo pide).
 - **Permisos:** `INTERNET` y `com.android.vending.BILLING` (pagos de Google Play). No pide permisos sensibles.
+- **Recibos:** la app aclara en cada recibo que es un comprobante entre particulares y no una factura.

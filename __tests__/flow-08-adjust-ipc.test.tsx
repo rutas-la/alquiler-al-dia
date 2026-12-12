@@ -14,11 +14,11 @@ test('IPC adjustment: saved monthly values prefill, the new rent is computed, ap
   for (const back of [4, 3, 2]) expect(screen.getByTestId(`month-${addMonthsYM(cur, -back)}`).props.value).not.toBe('');
   expect(nb((await screen.findByTestId('new-rent')).props.children)).toBe('$ 690.460,13'); // 650.000 × 1,019 × 1,022 × 1,020 (IPC 1,9 / 2,2 / 2,0 %)
   await fireEvent.press(screen.getByTestId('round-1000'));
-  expect(nb(screen.getByTestId('new-rent').props.children)).toBe('$ 690.000,00');
+  expect(nb(screen.getByTestId('new-rent').props.children)).toBe('$ 690.000');
   await fireEvent.press(screen.getByTestId('apply-adjust'));
   // message screen with the adjustment notice
   const msg = nb((await screen.findByTestId('message-text')).props.value);
-  expect(msg).toContain('pasa de $ 650.000,00 a $ 690.000,00');
+  expect(msg).toContain('pasa de $ 650.000 a $ 690.000');
   expect(msg).toContain('por IPC');
   const per = (await repo().listPeriods()).find((p) => p.contract_id === c.id && p.ym === cur)!;
   expect(per.rent).toBe(69000000);

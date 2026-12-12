@@ -77,7 +77,7 @@ export default function ReceiptScreen() {
         <Text testID="receipt-text" style={{ color: colors.ink, lineHeight: 21 }} selectable>{text}</Text>
       </Card>
       <Button testID="receipt-whatsapp" title="Enviar recibo por WhatsApp" kind="whatsapp" onPress={whatsapp} />
-      <Button testID="receipt-pdf" title={`Recibo en PDF para imprimir o firmar${isPro ? '' : ' ⭐'}`} kind="secondary" style={{ marginTop: 8 }} loading={busy} onPress={pdf} />
+      <Button testID="receipt-pdf" title={`Recibo en PDF${isPro ? '' : ' ⭐'}`} kind="secondary" style={{ marginTop: 8 }} loading={busy} onPress={pdf} />
       <Button title="Ver el mes" kind="ghost" style={{ marginTop: 8 }} onPress={() => router.push(`/period/${r.period.id}`)} />
       <Button testID="delete-payment" title="Borrar este cobro" kind="ghost" onPress={remove} />
       <Text style={[s.muted, { fontSize: 12, textAlign: 'center', marginTop: 6 }]}>Es un comprobante entre particulares; no reemplaza una factura si tu actividad la requiere.</Text>

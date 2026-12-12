@@ -94,7 +94,7 @@ export default function PeriodScreen() {
         <Button testID="add-payment" title="Registrar cobro" style={{ flex: 1 }} onPress={() => router.push(`/period/${period.id}/payment`)} />
         <Button testID="period-whatsapp" title="WhatsApp" kind="whatsapp" style={{ flex: 1 }} onPress={() => router.push({ pathname: `/contract/${contract.id}/message`, params: { period: period.id } })} />
       </View>
-      <Button testID="add-charge" title="＋ Agregar cargo (expensas, servicios…)" kind="secondary" style={{ marginTop: 8 }} onPress={() => router.push(`/period/${period.id}/charge`)} />
+      <Button testID="add-charge" title="＋ Cargo (expensas, luz…)" kind="secondary" style={{ marginTop: 8 }} onPress={() => router.push(`/period/${period.id}/charge`)} />
 
       <Text style={[s.h2, { marginTop: 20, marginBottom: 8 }]}>Cobros y recibos</Text>
       {minePays.length ? (

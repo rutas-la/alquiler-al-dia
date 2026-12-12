@@ -20,7 +20,7 @@ describe('receipts', () => {
     const t = nb(receiptText(data));
     expect(t).toContain('RECIBO N° 000041');
     expect(t).toContain('Fecha: 08/12/2026');
-    expect(t).toContain('la suma de $ 590.000,00 (pesos quinientos noventa mil con 00/100)');
+    expect(t).toContain('la suma de $ 590.000 (pesos quinientos noventa mil con 00/100)');
     expect(t).toContain('en concepto de alquiler y cargos (expensas) de diciembre 2026 de Depto <Palermo>, Gorriti 4520');
     expect(t).toContain('No válido como factura');
     expect(t).toContain('Forma de pago: Transferencia');
@@ -29,7 +29,7 @@ describe('receipts', () => {
   });
   test('partial payment shows the balance', () => {
     const partial = pay('p2', p.id, 9000000, '2026-12-08', 42);
-    expect(nb(receiptText({ ...data, payment: partial, totals: periodTotals(p, charges, [partial]) }))).toContain('Saldo pendiente del mes: $ 500.000,00');
+    expect(nb(receiptText({ ...data, payment: partial, totals: periodTotals(p, charges, [partial]) }))).toContain('Saldo pendiente del mes: $ 500.000');
   });
   test('html escapes user text and has original + copy', () => {
     const html = receiptHtml({ ...data, payment: { ...payment, notes: '<script>x</script>' } });
