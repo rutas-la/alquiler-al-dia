@@ -5,7 +5,8 @@
 - **Paquete:** com.rutasla.alquileraldia
 - **Categoría:** Finanzas (alternativa: Empresa)
 - **Etiquetas:** finanzas personales, bienes raíces, productividad
-- **Correo de contacto:** [CORREO DE CONTACTO]
+- **Correo de contacto:** apps.ba.digital@gmail.com
+- **Desarrollador / responsable:** BA Digital
 - **Política de privacidad:** https://rutas-la.github.io/alquiler-al-dia/privacidad.html (archivo `docs/privacidad.html`; ver PUBLICAR.md)
 - **Público objetivo:** 18+
 - **Anuncios:** No contiene anuncios
