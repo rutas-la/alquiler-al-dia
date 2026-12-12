@@ -15,5 +15,5 @@ export function change(effective_ym: string, rent: number, over: Partial<RentCha
 }
 
 export function period(ym: string, rent: number, over: Partial<Period> = {}): Period {
-  return { id: `per-${ym}`, contract_id: 'c1', ym, due_date: `${ym}-10`, rent, created_at: '2026-01-01T00:00:00Z', ...over };
+  return { id: `per-${ym}`, contract_id: 'c1', ym, due_date: `${ym}-10`, rent, rent_manual: 0, created_at: '2026-01-01T00:00:00Z', ...over };
 }

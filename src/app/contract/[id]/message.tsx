@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { Button, Chip, Empty, Field, s } from '../../../components/ui';
 import { useOverview } from '../../../components/useOverview';
+import { addMonthsYM, ymOf } from '../../../domain/dates';
 import { formatMoney } from '../../../domain/money';
 import { DEFAULT_TEMPLATES, MessageContext, renderMessage, TEMPLATE_LABELS, TemplateKey } from '../../../domain/messages';
 import { normalizePhone, smsUrl, whatsappUrl } from '../../../domain/phone';
@@ -15,7 +16,11 @@ export default function MessageScreen() {
   const contract = contracts.find((c) => c.id === params.id);
   const property = contract && properties.find((p) => p.id === contract.property_id);
   const payment = payments.find((p) => p.id === params.payment);
-  const change = changes.find((c) => c.id === params.change) ?? changes.filter((c) => c.contract_id === params.id)[0];
+  const { today } = useApp();
+  // the adjustment notice: the one asked for, or a recent real change (not a "ya incluido" mark, not one from a year ago)
+  const change =
+    changes.find((c) => c.id === params.change) ??
+    changes.find((c) => c.contract_id === params.id && c.rent !== c.prev_rent && c.effective_ym >= addMonthsYM(ymOf(today), -1));
   const mine = rows.filter((r) => r.contract.id === params.id);
   const row =
     mine.find((r) => r.period.id === (payment?.period_id ?? params.period)) ??

@@ -11,7 +11,15 @@ import { MonthField } from './MonthField';
 import { Button, Chip, colors, Field, s } from './ui';
 import { useSubmit } from './useSubmit';
 
-const METHODS: AdjustMethod[] = ['ratio', 'monthly', 'percent', 'manual', 'none'];
+const METHODS: AdjustMethod[] = ['monthly', 'ratio', 'percent', 'manual', 'none'];
+
+/** Usual adjustment by country (from the default currency). Only a starting point: the owner picks what the contract says. */
+export function defaultAdjust(currency: string): { method: AdjustMethod; index: string; every: number } {
+  if (currency === 'ARS') return { method: 'monthly', index: 'IPC', every: 3 };
+  if (currency === 'EUR') return { method: 'percent', index: 'IRAV', every: 12 };
+  if (currency === 'MXN') return { method: 'percent', index: 'INPC', every: 12 };
+  return { method: 'percent', index: 'IPC anual', every: 12 };
+}
 const EVERY = [1, 3, 4, 6, 12];
 const DUE_DAYS = [1, 5, 10];
 
@@ -32,12 +40,22 @@ export function ContractForm({
   const [start, setStart] = useState(initial?.start_date ?? today);
   const [end, setEnd] = useState(initial?.end_date ?? addDays(addMonths(today, 24), -1));
   const [endKey, setEndKey] = useState(0);
+  const [endTouched, setEndTouched] = useState(!!initial);
+  /** Until the owner sets the end by hand, it follows the start: start + 2 years − 1 day. */
+  const changeStart = (v: string) => {
+    setStart(v);
+    if (!endTouched && isValidISODate(v)) {
+      setEnd(addDays(addMonths(v, 24), -1));
+      setEndKey((k) => k + 1);
+    }
+  };
   const [dueDay, setDueDay] = useState(String(initial?.due_day ?? 10));
   const [currency, setCurrency] = useState(initial?.currency ?? defaultCurrency);
   const [rent, setRent] = useState(initial ? moneyInput(initial.initial_rent, initial.currency) : '');
-  const [method, setMethod] = useState<AdjustMethod>(initial?.adjust_method ?? 'ratio');
-  const [indexCode, setIndexCode] = useState(initial?.index_code ?? 'ICL');
-  const [every, setEvery] = useState(String(initial?.adjust_every ?? 3));
+  const def = defaultAdjust(defaultCurrency);
+  const [method, setMethod] = useState<AdjustMethod>(initial?.adjust_method ?? def.method);
+  const [indexCode, setIndexCode] = useState(initial?.index_code ?? def.index);
+  const [every, setEvery] = useState(String(initial?.adjust_every ?? def.every));
   const [fixedPct, setFixedPct] = useState(decimalInput(initial?.fixed_pct));
   const [lag, setLag] = useState(initial?.index_lag ?? 2);
   const [firstYm, setFirstYm] = useState(initial?.first_ym ?? '');
@@ -129,13 +147,16 @@ export function ContractForm({
         <Field label="DNI / CUIT (opcional, sale en el recibo)" value={doc} onChangeText={setDoc} maxLength={30} />
 
         <Text style={[s.h2, { marginTop: 10, marginBottom: 10 }]}>Contrato</Text>
-        <DateField testID="start-date" label="Inicio del contrato" value={start} onChange={setStart} base={today} past quick={[]} error={errors.start} />
+        <DateField testID="start-date" label="Inicio del contrato" value={start} onChange={changeStart} base={today} past quick={[]} error={errors.start} />
         <DateField
           key={`end-${endKey}`}
           testID="end-date"
           label="Fin del contrato"
           value={end}
-          onChange={setEnd}
+          onChange={(v) => {
+            setEnd(v);
+            setEndTouched(true);
+          }}
           base={today}
           quick={[]}
           error={errors.end}
@@ -144,7 +165,7 @@ export function ContractForm({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: -6, marginBottom: 8 }}>
             {[12, 24, 36].map((m) => {
               const v = addDays(addMonths(start, m), -1);
-              return <Chip key={m} testID={`end-${m}`} label={`${m / 12} ${m === 12 ? 'año' : 'años'}`} active={end === v} onPress={() => { setEnd(v); setEndKey((k) => k + 1); }} />;
+              return <Chip key={m} testID={`end-${m}`} label={`${m / 12} ${m === 12 ? 'año' : 'años'}`} active={end === v} onPress={() => { setEnd(v); setEndTouched(true); setEndKey((k) => k + 1); }} />;
             })}
           </View>
         ) : null}
@@ -166,12 +187,16 @@ export function ContractForm({
         </View>
         <Field
           testID="rent"
-          label={startedBefore && !initial ? 'Alquiler que paga hoy' : 'Alquiler mensual'}
+          label={startedBefore && !initial && isValidYM(effectiveFirst) ? `Alquiler de ${ymLabel(effectiveFirst)}` : initial && initial.first_ym > ymOf(initial.start_date) ? `Alquiler de ${ymLabel(initial.first_ym)}` : 'Alquiler mensual'}
           value={rent}
           onChangeText={setRent}
           keyboardType="decimal-pad"
           error={errors.rent}
-          hint={startedBefore && !initial ? 'Si ya tuvo ajustes, pon el monto actual.' : undefined}
+          hint={
+            startedBefore && !initial
+              ? 'Lo que paga ese mes, con los ajustes ya hechos. La app toma como aplicados los ajustes hasta ese mes y te avisa de los siguientes.'
+              : undefined
+          }
         />
         {startedBefore || initial ? (
           <MonthField
@@ -186,7 +211,8 @@ export function ContractForm({
         ) : null}
         {errors.first ? <Text style={[s.error, { marginTop: -6, marginBottom: 8 }]}>{errors.first}</Text> : null}
 
-        <Text style={[s.h2, { marginTop: 10, marginBottom: 10 }]}>Ajuste</Text>
+        <Text style={[s.h2, { marginTop: 10, marginBottom: 4 }]}>Ajuste</Text>
+        <Text style={[s.muted, { fontSize: 13, marginBottom: 8 }]}>Elige lo que dice tu contrato: índice y cada cuántos meses se actualiza.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 4 }}>
           {METHODS.map((m) => (
             <Chip key={m} testID={`method-${m}`} label={ADJUST_METHOD_LABELS[m]} active={method === m} onPress={() => pickMethod(m)} />

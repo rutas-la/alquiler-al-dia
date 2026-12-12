@@ -117,6 +117,7 @@ const MIGRATIONS: string[] = [
     ym TEXT NOT NULL,
     due_date TEXT NOT NULL,
     rent INTEGER NOT NULL CHECK (rent >= 0),
+    rent_manual INTEGER NOT NULL DEFAULT 0 CHECK (rent_manual IN (0,1)),
     created_at TEXT NOT NULL,
     UNIQUE (contract_id, ym)
   );

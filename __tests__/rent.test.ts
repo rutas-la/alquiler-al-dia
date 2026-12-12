@@ -71,7 +71,10 @@ describe('adjustment schedule', () => {
   test('adjustments before the first tracked month are considered already included', () => {
     const c = contract({ start_date: '2025-03-01', first_ym: '2026-05' });
     expect(nextAdjustment(c, [])!.ym).toBe('2026-06');
-    expect(nextAdjustment(contract({ start_date: '2025-03-01', first_ym: '2026-06' }), [])!.ym).toBe('2026-06');
+    // the first tracked month is itself an adjustment month: the typed rent already includes it
+    expect(nextAdjustment(contract({ start_date: '2025-03-01', first_ym: '2026-06' }), [])!.ym).toBe('2026-09');
+    // a brand-new contract: first tracked month = start month, the first adjustment is still pending
+    expect(nextAdjustment(contract({ first_ym: '2026-03' }), [])!.ym).toBe('2026-06');
   });
   test('state: due, soon or none', () => {
     const c = contract();

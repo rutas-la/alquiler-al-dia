@@ -61,8 +61,8 @@ export function amountInWords(cents: number, currency: string): string {
   const d = currencyDecimals(currency);
   const whole = Math.floor(cents / 10 ** d);
   const frac = cents - whole * 10 ** d;
-  const [, many] = CURRENCY_WORDS[currency] ?? [currency, currency];
-  // the currency goes first ("pesos ciento veintiuno"), so the number keeps its full form
-  const head = `${many} ${numberToWords(whole)}`;
+  const [one, many] = CURRENCY_WORDS[currency] ?? [currency, currency];
+  // the currency goes first ("pesos ciento veintiuno"), so the number keeps its full form; exactly 1 is "un peso"
+  const head = whole === 1 ? `un ${one}` : `${many} ${numberToWords(whole)}`;
   return d > 0 ? `${head} con ${String(frac).padStart(d, '0')}/1${'0'.repeat(d)}` : head;
 }

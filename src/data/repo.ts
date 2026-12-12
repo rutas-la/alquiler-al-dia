@@ -1,6 +1,6 @@
-import { addMonthsYM, dateInMonth, isValidISODate, isValidYM, ymOf } from '../domain/dates';
+import { addMonthsYM, isValidISODate, isValidYM, ymOf } from '../domain/dates';
 import { CURRENCIES } from '../domain/money';
-import { lastYM, monthsDue, rentAt } from '../domain/rent';
+import { applyFactor, dueDateFor, lastYM, monthsDue, rentAt } from '../domain/rent';
 import { AdjustMethod, Cents, Charge, Contract, IndexValue, ISODate, Payment, PayMethod, Period, Property, RentChange, YM } from '../domain/types';
 import { SqlDb } from './db';
 
@@ -19,6 +19,8 @@ export interface Settings {
   nextReceipt: number;
   /** Day the last backup file was shared (YYYY-MM-DD), '' if never. */
   lastBackupAt: string;
+  /** Last known Pro state, so a subscriber never sees the paywall while the store answers (or offline). */
+  proCache: boolean;
   onboarded: boolean;
 }
 
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countryCode: '',
   nextReceipt: 1,
   lastBackupAt: '',
+  proCache: false,
   onboarded: false,
 };
 
@@ -99,7 +102,7 @@ const PROP_COLS = 'id,name,address,notes,created_at,updated_at';
 const CON_COLS =
   'id,property_id,tenant_name,tenant_phone,tenant_doc,start_date,end_date,due_day,currency,initial_rent,adjust_method,index_code,adjust_every,fixed_pct,index_lag,first_ym,deposit,late_daily_pct,status,ended_on,notes,created_at,updated_at';
 const CHG_COLS = 'id,contract_id,effective_ym,prev_rent,rent,factor,detail,created_at';
-const PER_COLS = 'id,contract_id,ym,due_date,rent,created_at';
+const PER_COLS = 'id,contract_id,ym,due_date,rent,rent_manual,created_at';
 const CHA_COLS = 'id,period_id,description,amount,created_at';
 const PAY_COLS = 'id,period_id,paid_on,amount,method,receipt_no,notes,created_at';
 
@@ -220,10 +223,10 @@ export class Repo {
     const v = this.checkContract({ ...input, property_id: cur.property_id });
     if (v.currency !== cur.currency) {
       const used = await this.db.getFirstAsync<{ n: number }>(
-        'SELECT COUNT(*) AS n FROM periods p WHERE p.contract_id=? AND (EXISTS (SELECT 1 FROM payments x WHERE x.period_id=p.id) OR EXISTS (SELECT 1 FROM charges x WHERE x.period_id=p.id))',
-        [id],
+        'SELECT (SELECT COUNT(*) FROM periods p WHERE p.contract_id=? AND (EXISTS (SELECT 1 FROM payments x WHERE x.period_id=p.id) OR EXISTS (SELECT 1 FROM charges x WHERE x.period_id=p.id))) + (SELECT COUNT(*) FROM rent_changes WHERE contract_id=?) AS n',
+        [id, id],
       );
-      req(!used?.n, 'No puedes cambiar la moneda de un contrato que ya tiene cobros o cargos anotados.');
+      req(!used?.n, 'No puedes cambiar la moneda de un contrato que ya tiene cobros, cargos o ajustes anotados.');
     }
     await this.db.withTransactionAsync(async (tx) => {
       const sets = Object.keys(v).filter((k) => k !== 'property_id');
@@ -233,20 +236,23 @@ export class Repo {
         id,
       ]);
       const next = (await tx.getFirstAsync<Contract>(`SELECT ${CON_COLS} FROM contracts WHERE id=?`, [id]))!;
+      // a corrected initial rent flows through the adjustments already applied (each keeps its percentage)
+      if (cur.initial_rent !== next.initial_rent) await this.rechain(tx, next);
       const changes = await tx.getAllAsync<RentChange>(`SELECT ${CHG_COLS} FROM rent_changes WHERE contract_id=?`, [id]);
-      const periods = await tx.getAllAsync<Period & { pays: number }>(
-        `SELECT ${PER_COLS.split(',').map((c) => `p.${c}`).join(',')}, (SELECT COUNT(*) FROM payments x WHERE x.period_id=p.id) AS pays FROM periods p WHERE p.contract_id=?`,
+      const periods = await tx.getAllAsync<Period & { used: number }>(
+        `SELECT ${PER_COLS.split(',').map((c) => `p.${c}`).join(',')}, (SELECT COUNT(*) FROM payments x WHERE x.period_id=p.id) + (SELECT COUNT(*) FROM charges x WHERE x.period_id=p.id) AS used FROM periods p WHERE p.contract_id=?`,
         [id],
       );
       const from = next.first_ym;
       const to = lastYM(next);
       for (const p of periods) {
-        if (p.pays === 0 && (p.ym < from || p.ym > to)) {
+        // months outside the new range go away only if nothing was written in them (no payment, no charge)
+        if (p.used === 0 && (p.ym < from || p.ym > to)) {
           await tx.runAsync('DELETE FROM periods WHERE id=?', [p.id]);
           continue;
         }
-        const rent = p.pays === 0 && (cur.initial_rent !== next.initial_rent || cur.currency !== next.currency) ? rentAt(next, changes, p.ym) : p.rent;
-        await tx.runAsync('UPDATE periods SET due_date=?, rent=? WHERE id=?', [dateInMonth(p.ym, next.due_day), rent, p.id]);
+        const rent = !p.rent_manual && (cur.initial_rent !== next.initial_rent || cur.currency !== next.currency) ? rentAt(next, changes, p.ym) : p.rent;
+        await tx.runAsync('UPDATE periods SET due_date=?, rent=? WHERE id=?', [dueDateFor(next, p.ym), rent, p.id]);
       }
     });
   }
@@ -259,7 +265,10 @@ export class Repo {
     req(on >= cur.start_date, 'La fecha de fin no puede ser anterior al inicio del contrato');
     await this.db.withTransactionAsync(async (tx) => {
       await tx.runAsync("UPDATE contracts SET status='ended', ended_on=?, updated_at=? WHERE id=?", [on, this.now(), id]);
-      await tx.runAsync('DELETE FROM periods WHERE contract_id=? AND ym>? AND NOT EXISTS (SELECT 1 FROM payments x WHERE x.period_id=periods.id)', [id, ymOf(on)]);
+      await tx.runAsync(
+        'DELETE FROM periods WHERE contract_id=? AND ym>? AND NOT EXISTS (SELECT 1 FROM payments x WHERE x.period_id=periods.id) AND NOT EXISTS (SELECT 1 FROM charges x WHERE x.period_id=periods.id)',
+        [id, ymOf(on)],
+      );
     });
   }
 
@@ -292,7 +301,7 @@ export class Repo {
         const mine = changes.filter((x) => x.contract_id === c.id);
         for (const ym of monthsDue(c, today)) {
           if (have.has(`${c.id}|${ym}`)) continue;
-          await tx.runAsync(`INSERT OR IGNORE INTO periods (${PER_COLS}) VALUES (?,?,?,?,?,?)`, [this.newId(), c.id, ym, dateInMonth(ym, c.due_day), rentAt(c, mine, ym), this.now()]);
+          await tx.runAsync(`INSERT OR IGNORE INTO periods (${PER_COLS}) VALUES (?,?,?,?,?,0,?)`, [this.newId(), c.id, ym, dueDateFor(c, ym), rentAt(c, mine, ym), this.now()]);
           created++;
         }
       }
@@ -302,7 +311,7 @@ export class Repo {
 
   async setPeriodRent(id: string, rent: Cents): Promise<void> {
     req(isMoney(rent), 'Monto no válido');
-    const r = await this.db.runAsync('UPDATE periods SET rent=? WHERE id=?', [rent, id]);
+    const r = await this.db.runAsync('UPDATE periods SET rent=?, rent_manual=1 WHERE id=?', [rent, id]);
     req(r.changes === 1, 'El mes ya no existe');
   }
 
@@ -339,10 +348,12 @@ export class Repo {
     return ch;
   }
 
-  /** Removes an adjustment; months from it on go back to the previous rent. */
+  /** Removes the latest adjustment of a contract; months from it on go back to the previous rent. */
   async deleteChange(id: string): Promise<void> {
     const ch = await this.db.getFirstAsync<RentChange>(`SELECT ${CHG_COLS} FROM rent_changes WHERE id=?`, [id]);
     if (!ch) return;
+    const later = await this.db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM rent_changes WHERE contract_id=? AND effective_ym>?', [ch.contract_id, ch.effective_ym]);
+    req(!later?.n, 'Solo puedes borrar el último ajuste. Borra primero los posteriores.');
     const c = await this.getContract(ch.contract_id);
     await this.db.withTransactionAsync(async (tx) => {
       await tx.runAsync('DELETE FROM rent_changes WHERE id=?', [id]);
@@ -352,8 +363,19 @@ export class Repo {
 
   private async recomputeRents(tx: SqlDb, c: Contract, fromYm: YM) {
     const changes = await tx.getAllAsync<RentChange>(`SELECT ${CHG_COLS} FROM rent_changes WHERE contract_id=?`, [c.id]);
-    const periods = await tx.getAllAsync<Period>(`SELECT ${PER_COLS} FROM periods WHERE contract_id=? AND ym>=?`, [c.id, fromYm]);
+    const periods = await tx.getAllAsync<Period>(`SELECT ${PER_COLS} FROM periods WHERE contract_id=? AND ym>=? AND rent_manual=0`, [c.id, fromYm]);
     for (const p of periods) await tx.runAsync('UPDATE periods SET rent=? WHERE id=?', [rentAt(c, changes, p.ym), p.id]);
+  }
+
+  /** Recomputes every adjustment from the initial rent, keeping each one's factor (manual amounts stay as typed). */
+  private async rechain(tx: SqlDb, c: Contract) {
+    const changes = await tx.getAllAsync<RentChange>(`SELECT ${CHG_COLS} FROM rent_changes WHERE contract_id=? ORDER BY effective_ym, created_at`, [c.id]);
+    let prev = c.initial_rent;
+    for (const ch of changes) {
+      const rent = ch.factor !== null && ch.factor > 0 ? applyFactor(prev, ch.factor) : ch.rent;
+      await tx.runAsync('UPDATE rent_changes SET prev_rent=?, rent=? WHERE id=?', [prev, rent, ch.id]);
+      prev = rent;
+    }
   }
 
   // ---------- extra charges (expensas, servicios, punitorios) ----------

@@ -21,7 +21,8 @@ describe('receipts', () => {
     expect(t).toContain('RECIBO N° 000041');
     expect(t).toContain('Fecha: 08/12/2026');
     expect(t).toContain('la suma de $ 590.000,00 (pesos quinientos noventa mil con 00/100)');
-    expect(t).toContain('alquiler de diciembre 2026 de Depto <Palermo>, Gorriti 4520');
+    expect(t).toContain('en concepto de alquiler y cargos (expensas) de diciembre 2026 de Depto <Palermo>, Gorriti 4520');
+    expect(t).toContain('No válido como factura');
     expect(t).toContain('Forma de pago: Transferencia');
     expect(t).toContain('El mes queda totalmente pagado');
     expect(t).toContain('Laura Fernández · CUIT 27-1');

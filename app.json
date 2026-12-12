@@ -1,23 +1,23 @@
 {
   "expo": {
-    "name": "Dulce Cuenta",
-    "slug": "dulce-cuenta",
+    "name": "Alquiler al Día",
+    "slug": "alquiler-al-dia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.rutasla.dulcecuenta"
+      "bundleIdentifier": "com.rutasla.alquileraldia"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#C2185B",
+        "backgroundColor": "#1F5F8B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.rutasla.dulcecuenta",
+      "package": "com.rutasla.alquileraldia",
       "versionCode": 1,
       "permissions": [],
       "blockedPermissions": [
@@ -46,15 +46,15 @@
         }
       ]
     ],
-    "scheme": "dulcecuenta",
-    "description": "Calcula el costo de tus recetas, ponle precio justo y organiza tus pedidos.",
+    "scheme": "alquileraldia",
+    "description": "Cobros, ajustes por ICL o IPC, recibos y recordatorios por WhatsApp para dueños que alquilan. 100% en tu teléfono.",
     "experiments": {
       "typedRoutes": false
     },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFF8F3"
+      "backgroundColor": "#F4F7F9"
     },
     "extra": {
       "eas": {}

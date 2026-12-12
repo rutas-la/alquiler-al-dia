@@ -75,6 +75,8 @@ export interface Period {
   ym: YM;
   due_date: ISODate;
   rent: Cents;
+  /** 1 when the owner typed this month's rent by hand: adjustments and contract edits leave it alone. */
+  rent_manual: number;
   created_at: string;
 }
 

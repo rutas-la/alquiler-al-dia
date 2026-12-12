@@ -11,6 +11,13 @@ import { useApp } from '../../../state/AppContext';
 
 const ROUND = [0, 100, 1000];
 
+/** "1.234" could be one thousand or 1,234: say how it is read. */
+function readAs(text: string): string | undefined {
+  const v = parseDecimal(text);
+  if (v === null || !/^\d{1,3}[.,]\d{3}$/.test(text.trim())) return undefined;
+  return `Se lee como ${v.toLocaleString('es-AR', { maximumFractionDigits: 6 })}. Si es un número de miles, escríbelo sin punto.`;
+}
+
 export default function AdjustScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { contracts, changes, indexValues, periods, repo, reload } = useApp();
@@ -80,7 +87,7 @@ export default function AdjustScreen() {
         const ch = await repo.applyAdjustment(c.id, {
           effective_ym: slot.ym,
           rent: skip ? prev : newRent!,
-          factor: skip ? 1 : realFactor,
+          factor: skip ? 1 : c.adjust_method === 'manual' ? null : realFactor,
           detail: skip ? 'Sin cambio (ya incluido)' : detail || 'Monto nuevo',
         });
         await reload();
@@ -114,8 +121,8 @@ export default function AdjustScreen() {
             <Text style={[s.muted, { marginBottom: 10 }]}>
               Nuevo alquiler = actual × ({code || 'índice'} al {formatDateShort(slot.date)} ÷ {code || 'índice'} al {formatDateShort(slot.baseDate)}).
             </Text>
-            <Field testID="index-base" label={`${code || 'Índice'} al ${formatDateHuman(slot.baseDate)}`} value={base} onChangeText={setBase} keyboardType="decimal-pad" maxLength={16} hint={saved(slot.baseDate) !== undefined ? 'Guardado en Índices' : undefined} />
-            <Field testID="index-current" label={`${code || 'Índice'} al ${formatDateHuman(slot.date)}`} value={current} onChangeText={setCurrent} keyboardType="decimal-pad" maxLength={16} hint={saved(slot.date) !== undefined ? 'Guardado en Índices' : undefined} />
+            <Field testID="index-base" label={`${code || 'Índice'} al ${formatDateHuman(slot.baseDate)}`} value={base} onChangeText={setBase} keyboardType="decimal-pad" maxLength={16} hint={readAs(base) ?? (saved(slot.baseDate) !== undefined ? 'Guardado en Índices' : undefined)} />
+            <Field testID="index-current" label={`${code || 'Índice'} al ${formatDateHuman(slot.date)}`} value={current} onChangeText={setCurrent} keyboardType="decimal-pad" maxLength={16} hint={readAs(current) ?? (saved(slot.date) !== undefined ? 'Guardado en Índices' : undefined)} />
           </View>
         ) : null}
         {c.adjust_method === 'monthly' ? (
@@ -154,6 +161,7 @@ export default function AdjustScreen() {
           </View>
         ) : null}
 
+        <Text style={[s.muted, { fontSize: 12, marginBottom: 8 }]}>Cálculo con los valores que cargaste. Verifícalo con tu contrato y con la fuente oficial del índice.</Text>
         <Card style={{ marginBottom: 14, backgroundColor: newRent !== null ? colors.soft : colors.card }}>
           {newRent !== null ? (
             <View>

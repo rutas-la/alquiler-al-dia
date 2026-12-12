@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { SqlDb } from '../data/db';
 import { DEFAULT_SETTINGS, Repo, Settings } from '../data/repo';
 import { todayISO } from '../domain/dates';
@@ -75,10 +75,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       await maybeSeedDemo(handle.repo);
       await reload();
+      const cached = (await handle.repo.getSettings()).proCache;
+      setPro(cached);
       setReady(true);
-      setPro(await isProActive());
+      const live = await isProActive(cached);
+      setPro(live);
+      if (live !== cached) await handle.repo.saveSettings({ proCache: live });
     })();
-    return onProChange(setPro);
+    return onProChange((v) => {
+      setPro(v);
+      handle.repo.saveSettings({ proCache: v }).catch(() => undefined);
+    });
   }, [handle, reload]);
 
   // a new month creates its rent; late months depend on the date: refresh at midnight and when the app comes back
@@ -94,12 +101,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
     const t = setTimeout(() => setToday(todayISO()), next.getTime() - now.getTime());
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && setToday(todayISO()));
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') setToday(todayISO());
+      // fold the WAL into the main file so Android's own backup copies a consistent database
+      else if (st === 'background' && handle && Platform.OS !== 'web') handle.db.execAsync('PRAGMA wal_checkpoint(TRUNCATE)').catch(() => undefined);
+    });
     return () => {
       clearTimeout(t);
       sub.remove();
     };
-  }, [today]);
+  }, [today, handle]);
 
   const value = useMemo<AppValue | null>(
     () =>
@@ -113,7 +124,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             isPro,
             reload,
             saveSettings: async (p) => setSettings(await handle.repo.saveSettings(p)),
-            setPro,
+            setPro: (v: boolean) => {
+              setPro(v);
+              handle.repo.saveSettings({ proCache: v }).catch(() => undefined);
+            },
           }
         : null,
     [handle, settings, data, today, isPro, reload],

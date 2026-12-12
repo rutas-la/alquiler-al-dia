@@ -29,12 +29,12 @@ describe('messages', () => {
   test('adjustment notice with index and percentage', () => {
     const msg = nb(renderMessage(DEFAULT_TEMPLATES.adjustment, { contract: contract(), property, change: change('2027-03', 52530000, { prev_rent: 50000000 }) }));
     expect(msg).toContain('desde marzo 2027');
-    expect(msg).toContain('se actualiza por IPC');
+    expect(msg).toContain('corresponde el ajuste del alquiler de Depto Palermo por IPC');
     expect(msg).toContain('$ 500.000,00 a $ 525.300,00 (+5,06 %)');
   });
   test('adjustment without index label and contract ending', () => {
     const msg = renderMessage(DEFAULT_TEMPLATES.adjustment, { contract: contract({ index_code: null }), property, change: change('2027-03', 2, { prev_rent: 1 }) });
-    expect(msg).toContain('se actualiza: pasa');
+    expect(msg).toContain('de Depto Palermo: pasa');
     expect(renderMessage(DEFAULT_TEMPLATES.ending, { contract: contract(), property })).toContain('29 feb 2028');
   });
   test('unknown placeholders stay, no double spaces', () => {

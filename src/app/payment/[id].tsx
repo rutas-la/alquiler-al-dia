@@ -5,7 +5,8 @@ import { Button, Card, colors, Empty, s } from '../../components/ui';
 import { useOverview } from '../../components/useOverview';
 import { hasFeature } from '../../domain/plan';
 import { normalizePhone, whatsappUrl } from '../../domain/phone';
-import { ReceiptData, receiptHtml, receiptNumber, receiptText } from '../../domain/receipts';
+import { ReceiptData, receiptHtml, receiptNumber, receiptSnapshot, receiptText } from '../../domain/receipts';
+import { periodTotals } from '../../domain/rent';
 import { sharePdf } from '../../services/files';
 import { useApp } from '../../state/AppContext';
 
@@ -17,14 +18,15 @@ export default function ReceiptScreen() {
   const payment = payments.find((p) => p.id === id);
   const r = payment && rows.find((x) => x.period.id === payment.period_id);
   if (!payment || !r) return <Empty title="Cobro no encontrado" text="" />;
+  const snap = receiptSnapshot(payment, payments, charges);
   const data: ReceiptData = {
     owner: { name: settings.ownerName, doc: settings.ownerDoc },
     contract: r.contract,
     property: r.property,
     period: r.period,
-    charges: charges.filter((c) => c.period_id === r.period.id),
+    charges: snap.charges,
     payment,
-    totals: r.totals,
+    totals: periodTotals(r.period, snap.charges, snap.payments),
   };
   const text = receiptText(data);
 

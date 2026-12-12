@@ -14,7 +14,7 @@ const COLS = {
     'index_code', 'adjust_every', 'fixed_pct', 'index_lag', 'first_ym', 'deposit', 'late_daily_pct', 'status', 'ended_on', 'notes', 'created_at', 'updated_at',
   ],
   rent_changes: ['id', 'contract_id', 'effective_ym', 'prev_rent', 'rent', 'factor', 'detail', 'created_at'],
-  periods: ['id', 'contract_id', 'ym', 'due_date', 'rent', 'created_at'],
+  periods: ['id', 'contract_id', 'ym', 'due_date', 'rent', 'rent_manual', 'created_at'],
   charges: ['id', 'period_id', 'description', 'amount', 'created_at'],
   payments: ['id', 'period_id', 'paid_on', 'amount', 'method', 'receipt_no', 'notes', 'created_at'],
   index_values: ['code', 'key', 'value'],
@@ -23,18 +23,22 @@ type Table = keyof typeof COLS;
 const TABLES: Table[] = ['properties', 'contracts', 'rent_changes', 'periods', 'charges', 'payments', 'index_values'];
 type Row = Record<string, string | number | null>;
 
-type BackupSettings = Omit<Settings, 'onboarded' | 'lastBackupAt'>;
+type BackupSettings = Omit<Settings, 'onboarded' | 'lastBackupAt' | 'proCache'>;
 
 export type Backup = { app: typeof BACKUP_APP; version: number; exported_at: string; settings: BackupSettings } & Record<Table, Row[]>;
 
 export class BackupError extends Error {}
 
 export async function exportBackup(db: SqlDb, settings: Settings, now = new Date()): Promise<Backup> {
-  const read = (t: Table) => db.getAllAsync<Row>(`SELECT ${COLS[t].join(',')} FROM ${t} ORDER BY rowid`);
-  const data = await Promise.all(TABLES.map(read));
-  const { onboarded: _o, lastBackupAt: _b, ...rest } = settings;
+  // one consistent snapshot: a payment saved meanwhile can never point to a month missing from the file
+  const data: Row[][] = [];
+  await db.withTransactionAsync(async (tx) => {
+    for (const t of TABLES) data.push(await tx.getAllAsync<Row>(`SELECT ${COLS[t].join(',')} FROM ${t} ORDER BY rowid`));
+  });
+  const { onboarded: _o, lastBackupAt: _b, proCache: _p, ...rest } = settings;
   void _o;
   void _b;
+  void _p;
   const out = { app: BACKUP_APP, version: BACKUP_VERSION, exported_at: now.toISOString(), settings: rest } as Backup;
   TABLES.forEach((t, i) => (out[t] = data[i]));
   return out;
@@ -73,16 +77,16 @@ function validRow(t: Table, r: unknown, i: number): Row {
       check(date(o.start_date) && date(o.end_date) && (o.end_date as string) >= (o.start_date as string), `${where}: fechas`);
       check(Number.isInteger(o.due_day) && num(o.due_day, 1, 28), `${where}: día de vencimiento`);
       check(CURRENCIES.some((c) => c.code === o.currency), `${where}: moneda`);
-      check(int(o.initial_rent) && int(o.deposit), `${where}: montos`);
+      check(int(o.initial_rent, 1) && int(o.deposit), `${where}: montos`);
       check(['none', 'ratio', 'monthly', 'percent', 'manual'].includes(o.adjust_method as string), `${where}: tipo de ajuste`);
       check(str(o.index_code, LIMITS.index), `${where}: índice`);
       check(Number.isInteger(o.adjust_every) && num(o.adjust_every, 1, 24), `${where}: frecuencia`);
       check(nul(o.fixed_pct) || num(o.fixed_pct, -99.99, LIMITS.maxPct), `${where}: porcentaje`);
       check(Number.isInteger(o.index_lag) && num(o.index_lag, 1, 3), `${where}: desfase`);
-      check(isValidYM(o.first_ym), `${where}: primer mes`);
+      check(isValidYM(o.first_ym) && (o.first_ym as string) <= (o.end_date as string).slice(0, 7), `${where}: primer mes`);
       check(nul(o.late_daily_pct) || num(o.late_daily_pct, 0, 10), `${where}: interés`);
       check(o.status === 'active' || o.status === 'ended', `${where}: estado`);
-      check(nul(o.ended_on) || date(o.ended_on), `${where}: fecha de fin`);
+      check(o.status === 'active' ? true : date(o.ended_on), `${where}: fecha de fin`);
       check(TS(o.updated_at), `${where}: fechas internas`);
       break;
     case 'rent_changes':
@@ -94,6 +98,7 @@ function validRow(t: Table, r: unknown, i: number): Row {
     case 'periods':
       check(isId(o.contract_id) && isValidYM(o.ym) && date(o.due_date), `${where}: contrato o mes`);
       check(int(o.rent), `${where}: monto`);
+      check(nul(o.rent_manual) || o.rent_manual === 0 || o.rent_manual === 1, `${where}: monto manual`);
       break;
     case 'charges':
       check(isId(o.period_id) && str(o.description, LIMITS.name, false) && int(o.amount, 1), `${where}: cargo`);
@@ -113,6 +118,7 @@ function validRow(t: Table, r: unknown, i: number): Row {
   for (const c of COLS[t]) row[c] = (o[c] as string | number | null | undefined) ?? null;
   if (t === 'properties' || t === 'contracts') row.updated_at = row.updated_at ?? row.created_at;
   if (t === 'contracts' && row.status === 'active') row.ended_on = null;
+  if (t === 'periods') row.rent_manual = row.rent_manual === 1 ? 1 : 0;
   return row;
 }
 
@@ -160,6 +166,7 @@ export function parseBackup(text: string): Backup {
     activeByProp.add(c.property_id as string);
   });
   out.rent_changes.forEach((c, i) => check(conIds.has(c.contract_id as string), `rent_changes ${i + 1}: contrato inexistente`));
+  check(new Set(out.rent_changes.map((c) => `${c.contract_id}|${c.effective_ym}`)).size === out.rent_changes.length, 'rent_changes: dos ajustes en el mismo mes');
   out.periods.forEach((p, i) => check(conIds.has(p.contract_id as string), `periods ${i + 1}: contrato inexistente`));
   check(new Set(out.periods.map((p) => `${p.contract_id}|${p.ym}`)).size === out.periods.length, 'periods: meses repetidos');
   out.charges.forEach((c, i) => check(perIds.has(c.period_id as string), `charges ${i + 1}: mes inexistente`));
@@ -179,6 +186,15 @@ export function parseBackup(text: string): Backup {
 /** Replaces everything on this phone with the backup, atomically (all or nothing). */
 export async function restoreBackup(db: SqlDb, backup: Backup): Promise<{ properties: number; payments: number }> {
   await db.withTransactionAsync(async (tx) => {
+    // receipts already handed out on this phone keep their numbers: never go back to an older counter
+    const cur = await tx.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key='nextReceipt'");
+    let here = 1;
+    try {
+      here = cur ? Number(JSON.parse(cur.value)) || 1 : 1;
+    } catch {
+      here = 1;
+    }
+    const settings = { ...backup.settings, nextReceipt: Math.max(backup.settings.nextReceipt, here) };
     for (const t of [...TABLES].reverse()) await tx.runAsync(`DELETE FROM ${t}`);
     for (const t of TABLES) {
       const cols = COLS[t];
@@ -186,7 +202,7 @@ export async function restoreBackup(db: SqlDb, backup: Backup): Promise<{ proper
         await tx.runAsync(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`, cols.map((c) => r[c] ?? null));
       }
     }
-    for (const [k, v] of Object.entries(backup.settings)) {
+    for (const [k, v] of Object.entries(settings)) {
       await tx.runAsync('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', [k, JSON.stringify(v)]);
     }
     await tx.runAsync('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', ['onboarded', 'true']);

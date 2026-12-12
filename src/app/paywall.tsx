@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, Text, View } from 'react-native';
@@ -6,7 +7,7 @@ import { FREE_PROPERTY_LIMIT, PRICING, PRO_FEATURES } from '../domain/plan';
 import { billingEnabled, buy, loadOffers, Offer, restore } from '../services/billing';
 import { useApp } from '../state/AppContext';
 
-const MANAGE_URL = 'https://play.google.com/store/account/subscriptions?package=com.rutasla.alquileraldia';
+const MANAGE_URL = `https://play.google.com/store/account/subscriptions?package=${Constants.expoConfig?.android?.package ?? 'com.rutasla.alquileraldia'}`;
 
 /** "(ahorra 37%)" computed from the real local prices, or nothing if they are not comparable. */
 function savings(offers: Offer[]): string {

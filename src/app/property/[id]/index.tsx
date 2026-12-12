@@ -204,7 +204,18 @@ function AdjustHistory({ c }: { c: Contract }) {
           onLongPress={() =>
             Alert.alert('Borrar ajuste', `¿Borrar el ajuste de ${ymLabel(ch.effective_ym)}? Los meses desde ahí vuelven a ${m(ch.prev_rent)}.`, [
               { text: 'Cancelar', style: 'cancel' },
-              { text: 'Borrar', style: 'destructive', onPress: async () => { await repo.deleteChange(ch.id); await reload(); } },
+              {
+                text: 'Borrar',
+                style: 'destructive',
+                onPress: async () => {
+                  try {
+                    await repo.deleteChange(ch.id);
+                    await reload();
+                  } catch (e) {
+                    Alert.alert('No se pudo borrar', e instanceof Error ? e.message : '');
+                  }
+                },
+              },
             ])
           }
           onPress={() => router.push({ pathname: `/contract/${c.id}/message`, params: { change: ch.id } })}
@@ -217,7 +228,7 @@ function AdjustHistory({ c }: { c: Contract }) {
             <Text style={s.muted}>
               Antes {m(ch.prev_rent)}{ch.prev_rent > 0 ? ` · ${pctLabel(ch.rent / ch.prev_rent)}` : ''}{ch.detail ? ` · ${ch.detail}` : ''}
             </Text>
-            <Text style={[s.muted, { fontSize: 12, marginTop: 2 }]}>Toca para avisar por WhatsApp · mantén apretado para borrar</Text>
+            <Text style={[s.muted, { fontSize: 12, marginTop: 2 }]}>Toca para avisar por WhatsApp{ch === mine[0] ? ' · mantén apretado para borrar' : ''}</Text>
           </Card>
         </Pressable>
       ))}

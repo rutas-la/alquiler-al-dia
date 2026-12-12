@@ -58,7 +58,7 @@ export default function PeriodScreen() {
         <Row label="Alquiler" value={m(period.rent)} onPress={() => { setRentText(moneyInput(period.rent, contract.currency)); setEditing((e) => !e); }} testID="edit-rent" />
         {editing ? (
           <View style={{ marginTop: 8 }}>
-            <Field testID="period-rent" label="Alquiler de este mes" value={rentText} onChangeText={(t) => { console.log("CHANGE", t); setRentText(t); }} keyboardType="decimal-pad" error={error} hint="Solo cambia este mes (por ejemplo, un mes proporcional)." />
+            <Field testID="period-rent" label="Alquiler de este mes" value={rentText} onChangeText={setRentText} keyboardType="decimal-pad" error={error} hint="Solo cambia este mes (por ejemplo, un mes proporcional)." />
             <Button testID="save-rent" title="Guardar monto" compact onPress={saveRent} loading={busy} />
           </View>
         ) : null}

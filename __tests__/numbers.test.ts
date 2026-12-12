@@ -28,7 +28,8 @@ describe('numberToWords', () => {
   });
   test('amountInWords', () => {
     expect(amountInWords(65000000, 'ARS')).toBe('pesos seiscientos cincuenta mil con 00/100');
-    expect(amountInWords(100, 'ARS')).toBe('pesos uno con 00/100');
+    expect(amountInWords(100, 'ARS')).toBe('un peso con 00/100');
+    expect(amountInWords(100, 'USD')).toBe('un dólar estadounidense con 00/100');
     expect(amountInWords(12100, 'ARS')).toBe('pesos ciento veintiuno con 00/100');
     expect(amountInWords(63050, 'USD')).toBe('dólares estadounidenses seiscientos treinta con 50/100');
     expect(amountInWords(2100000, 'ARS')).toBe('pesos veintiún mil con 00/100');

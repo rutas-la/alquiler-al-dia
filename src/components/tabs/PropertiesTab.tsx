@@ -51,6 +51,7 @@ function PropertyCard({ row }: { row: PropertyRow }) {
         </Text>
         <View style={[s.row, { marginTop: 8, gap: 8, flexWrap: 'wrap' }]}>
           {!contract ? <Badge text="Disponible" tone="muted" /> : row.lateMonths ? <Badge text={`Debe ${formatMoney(row.debt, contract.currency)}`} tone="danger" /> : current ? statusBadge(current) : null}
+          {Object.entries(row.pastDebt).map(([cur, v]) => <Badge key={cur} text={`Ex inquilino debe ${formatMoney(v, cur)}`} tone="danger" />)}
           {row.adjust.kind === 'due' ? <Badge text={`Ajuste ${ymLabel(row.adjust.slot.ym)}`} tone="warn" /> : null}
           {row.adjust.kind === 'soon' ? <Badge text={`Ajuste en ${ymLabel(row.adjust.slot.ym)}`} tone="muted" /> : null}
         </View>

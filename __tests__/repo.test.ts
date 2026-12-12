@@ -95,7 +95,7 @@ describe('contracts', () => {
     expect((await repo.listPeriods()).length).toBe(5);
     await expect(repo.endContract(c.id, '2025-01-01')).rejects.toThrow('anterior al inicio');
   });
-  test('update: due day moves all months; rent change only unpaid months; range trims unpaid ones', async () => {
+  test('update: due day moves all months; corrected rent flows; range trims only empty months', async () => {
     const { c } = await setup();
     await repo.syncPeriods('2026-06-15');
     const per = await repo.listPeriods();
@@ -103,7 +103,7 @@ describe('contracts', () => {
     await repo.addPayment(mar.id, { paid_on: '2026-03-10', amount: 50000000 });
     await repo.updateContract(c.id, { ...base(c.property_id), due_day: 5, initial_rent: 60000000, first_ym: '2026-03' });
     let after = await repo.listPeriods();
-    expect(after.find((x) => x.ym === '2026-03')).toMatchObject({ due_date: '2026-03-05', rent: 50000000 });
+    expect(after.find((x) => x.ym === '2026-03')).toMatchObject({ due_date: '2026-03-05', rent: 60000000 }); // a corrected rent applies to paid months too (the difference shows as balance)
     expect(after.find((x) => x.ym === '2026-04')).toMatchObject({ due_date: '2026-04-05', rent: 60000000 });
     await repo.updateContract(c.id, { ...base(c.property_id), initial_rent: 60000000, first_ym: '2026-05' });
     after = await repo.listPeriods();

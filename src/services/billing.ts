@@ -15,14 +15,15 @@ export function initBilling(): void {
   configured = true;
 }
 
-export async function isProActive(): Promise<boolean> {
+/** Pro state from the store; when it cannot be checked (offline), the last known state. */
+export async function isProActive(fallback = false): Promise<boolean> {
   if (!billingEnabled) return false;
   initBilling();
   try {
     const info = await Purchases.getCustomerInfo();
     return Boolean(info.entitlements.active[PRICING.entitlement]);
   } catch {
-    return false;
+    return fallback;
   }
 }
 

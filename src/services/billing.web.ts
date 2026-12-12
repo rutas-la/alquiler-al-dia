@@ -14,7 +14,7 @@ export interface Offer {
 const demoPro = (): boolean => typeof window !== 'undefined' && (window as unknown as { __DEMO_PRO__?: boolean }).__DEMO_PRO__ === true;
 
 export function initBilling(): void {}
-export const isProActive = async (): Promise<boolean> => demoPro();
+export const isProActive = async (_fallback = false): Promise<boolean> => demoPro();
 export const loadOffers = async (): Promise<Offer[]> => [];
 export const buy = async (_o: Offer): Promise<boolean> => false;
 export const restore = async (): Promise<boolean> => demoPro();

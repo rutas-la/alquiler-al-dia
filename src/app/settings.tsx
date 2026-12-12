@@ -41,7 +41,11 @@ export default function SettingsScreen() {
     try {
       const backup = await exportBackup(db, settings);
       await shareText(`respaldo-alquiler-al-dia-${today}.json`, JSON.stringify(backup), 'application/json');
-      await saveSettings({ lastBackupAt: today });
+      // Android does not say whether the file was really saved or sent: ask before clearing the reminder
+      Alert.alert('¿Guardaste el respaldo?', 'Confírmalo solo si el archivo quedó en Drive, en tu correo o en un chat tuyo.', [
+        { text: 'No', style: 'cancel' },
+        { text: 'Sí, quedó guardado', onPress: () => saveSettings({ lastBackupAt: today }) },
+      ]);
     } catch (e) {
       Alert.alert('No se pudo crear el respaldo', e instanceof Error ? e.message : '');
     } finally {
@@ -119,7 +123,7 @@ export default function SettingsScreen() {
 
       <Text style={[s.h2, { marginTop: 28, marginBottom: 10 }]}>Respaldo</Text>
       <Text style={[s.muted, { marginBottom: 10 }]}>
-        Tus inmuebles, contratos y cobros viven solo en este teléfono. Guarda un respaldo de vez en cuando (por ejemplo en Google Drive o enviándotelo por WhatsApp) para no perderlos si cambias o pierdes el teléfono.
+        Tus inmuebles, contratos y cobros viven en este teléfono (y en la copia de seguridad de Android de tu cuenta de Google, si la tienes activada). Guarda un respaldo de vez en cuando (por ejemplo en Google Drive o enviándotelo por WhatsApp) para no perderlos si cambias o pierdes el teléfono.
       </Text>
       <Button testID="backup-export" title="Guardar respaldo" kind="secondary" loading={backupBusy === 'export'} onPress={doBackup} />
       <Button testID="backup-import" title="Restaurar desde un respaldo" kind="secondary" style={{ marginTop: 10 }} loading={backupBusy === 'import'} onPress={doImport} />

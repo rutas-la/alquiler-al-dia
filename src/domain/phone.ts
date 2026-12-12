@@ -10,6 +10,8 @@ export function normalizePhone(raw: string | null | undefined, defaultCountryCod
     digits = digits.slice(2);
   } else {
     const cc = defaultCountryCode.replace(/\D/g, '');
+    // without a country code a local number could open a chat with someone in another country (+1...)
+    if (!cc) return null;
     digits = digits.replace(/^0+/, '');
     if (cc && !digits.startsWith(cc)) digits = cc + digits;
     else if (cc && digits.startsWith(cc) && digits.length <= 10) digits = cc + digits; // local number that happens to start with cc digits

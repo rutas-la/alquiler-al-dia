@@ -9,7 +9,7 @@ export const DEFAULT_TEMPLATES = {
   late: 'Hola {nombre}, el alquiler de {mes} ({inmueble}) venció el {vence} y quedó un saldo de {saldo}. ¿Me avisas cuándo puedes pagarlo? Gracias.',
   receipt: 'Hola {nombre}, recibí tu pago de {pago} por el alquiler de {mes} ({inmueble}). {recibo}{saldo_texto}¡Gracias!',
   adjustment:
-    'Hola {nombre}, te aviso que según el contrato, desde {mes_ajuste} el alquiler de {inmueble} se actualiza{por_indice}: pasa de {anterior} a {nuevo} ({variacion}). Cualquier duda me consultas. Gracias.',
+    'Hola {nombre}, te aviso que desde {mes_ajuste} corresponde el ajuste del alquiler de {inmueble}{por_indice}{valores}: pasa de {anterior} a {nuevo} ({variacion}). Cualquier duda me consultas. Gracias.',
   ending: 'Hola {nombre}, te escribo porque el contrato de {inmueble} vence el {fin}. ¿Te parece que hablemos de la renovación? Gracias.',
 } as const;
 
@@ -58,6 +58,7 @@ export function renderMessage(template: string, ctx: MessageContext): string {
     nuevo: change ? money(change.rent) : '',
     variacion: change && change.prev_rent > 0 ? pctLabel(change.rent / change.prev_rent) : '',
     por_indice: contract.index_code ? ` por ${contract.index_code}` : '',
+    valores: change?.detail && change.rent !== change.prev_rent && /\d/.test(change.detail) ? `, con los valores ${change.detail}` : '',
     fin: formatDateHuman(contract.end_date, ctx.locale),
   };
   return template

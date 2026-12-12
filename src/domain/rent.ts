@@ -1,4 +1,4 @@
-import { addMonths, addMonthsYM, daysBetween, monthsBetweenYM, ymOf } from './dates';
+import { addMonths, addMonthsYM, dateInMonth, daysBetween, monthsBetweenYM, ymOf } from './dates';
 import { Cents, Charge, Contract, ISODate, Payment, Period, RentChange, YM } from './types';
 
 export const ADJUST_METHOD_LABELS: Record<Contract['adjust_method'], string> = {
@@ -33,6 +33,12 @@ export function lastYM(contract: Pick<Contract, 'end_date' | 'status' | 'ended_o
     return e < end ? e : end;
   }
   return end;
+}
+
+/** Due date of a month: the due day, but never before the contract starts (a contract from the 12th due on the 10th). */
+export function dueDateFor(contract: Pick<Contract, 'start_date' | 'due_day'>, ym: YM): ISODate {
+  const d = dateInMonth(ym, contract.due_day);
+  return d < contract.start_date ? contract.start_date : d;
 }
 
 /** Months whose rent should exist by `today`: from first_ym to the current month, within the contract. */
@@ -71,13 +77,16 @@ export function adjustmentSlots(contract: Contract): AdjustmentSlot[] {
 }
 
 /**
- * The next adjustment that has not been applied: the first slot after the latest recorded change
- * (and not before the first tracked month, since older ones are already in the rent the owner typed).
+ * The next adjustment that has not been applied: the first slot after the latest recorded change.
+ * For a contract entered mid-way, adjustments up to (and including) the first tracked month are already
+ * in the rent the owner typed for that month.
  */
 export function nextAdjustment(contract: Contract, changes: RentChange[]): AdjustmentSlot | null {
   const mine = changes.filter((c) => c.contract_id === contract.id);
   const lastApplied = mine.reduce<YM>((m, c) => (c.effective_ym > m ? c.effective_ym : m), '');
-  const after = lastApplied || addMonthsYM(contract.first_ym, -1);
+  // the rent typed for a contract entered mid-way already includes every adjustment up to its first tracked month
+  const included = contract.first_ym > ymOf(contract.start_date) ? contract.first_ym : '';
+  const after = lastApplied > included ? lastApplied : included;
   return adjustmentSlots(contract).find((s) => s.ym > after && s.ym <= lastYM(contract)) ?? null;
 }
 

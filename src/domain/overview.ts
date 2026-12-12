@@ -26,6 +26,8 @@ export interface PropertyRow {
   current: PeriodRow | null;
   /** Unpaid balance of every month of the active contract, in its currency. */
   debt: number;
+  /** What former tenants of this property still owe, by currency. */
+  pastDebt: Record<string, number>;
   lateMonths: number;
   adjust: AdjustState;
 }
@@ -66,6 +68,9 @@ export function propertyRows(d: Data, rows: PeriodRow[], today: string): Propert
       current,
       debt: mine.reduce((a, r) => a + Math.max(0, r.status === 'late' ? r.totals.balance : 0), 0),
       lateMonths: mine.filter((r) => r.status === 'late').length,
+      pastDebt: sumByCurrency(
+        rows.filter((r) => r.property.id === property.id && r.contract.status === 'ended' && r.totals.balance > 0).map((r) => ({ currency: r.contract.currency, amount: r.totals.balance })),
+      ),
       adjust: contract ? adjustState(contract, d.changes, today) : { kind: 'none' },
     };
   });
